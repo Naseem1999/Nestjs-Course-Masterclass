@@ -1,1 +1,1 @@
-GET http://localhost:3000/users/232323/4545?limit=23
+GET http://localhost:3000/users?limit=20&page=7
