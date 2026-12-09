@@ -1,6 +1,7 @@
-import { Body, Controller, DefaultValuePipe, Get, Headers, Ip, Param, ParseIntPipe, Post, Query, Req, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Get, Headers, Ip, Param, ParseIntPipe, Patch, Post, Query, Req, ValidationPipe } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto';
 import { getUserParamDto } from './dtos/get-user-param-dto';
+import { PatchUserDto } from './dtos/patch-user.dto';
 
 @Controller('users')
 export class UserController {
@@ -22,5 +23,9 @@ export class UserController {
     console.log(typeof createUserDto)
     console.log( createUserDto instanceof CreateUserDto)
     return 'You sent a post request to users endpoints';
+  }
+  @Patch()
+  public patchUser(@Body() patchUserDto:PatchUserDto){
+     return patchUserDto;
   }
 }
