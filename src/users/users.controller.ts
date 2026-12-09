@@ -1,4 +1,5 @@
-import { Body, Controller, DefaultValuePipe, Get, Headers, Ip, Param, ParseIntPipe, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, DefaultValuePipe, Get, Headers, Ip, Param, ParseIntPipe, Post, Query, Req, ValidationPipe } from '@nestjs/common';
+import { CreateUserDto } from './dtos/create-user.dto';
 
 @Controller('users')
 export class UserController {
@@ -13,10 +14,8 @@ export class UserController {
     return "You sent a get request to users"
   }
   @Post()
-  public createUser(@Body('email') email:any,@Headers() headers:any,@Ip() ip:any) {
-    console.log(email)
-    console.log(headers)
-    console.log(ip)
+  public createUser(@Body() createUserDto:CreateUserDto,@Headers() headers:any,@Ip() ip:any) {
+    console.log(createUserDto)
     return 'You sent a post request to users endpoints';
   }
 }
