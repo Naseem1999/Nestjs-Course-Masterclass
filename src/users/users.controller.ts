@@ -53,16 +53,22 @@ export class UserController {
     console.log(getUserParamDto);
     return this.userService.findAll(getUserParamDto, limit, page);
   }
-  @Post()
+  // @Post()
+  // public createUser(
+  //   @Body() createUserDto: CreateUserDto,
+  //   @Headers() headers: any,
+  //   @Ip() ip: any,
+  // ) {
+  //   console.log(createUserDto);
+  //   console.log(typeof createUserDto);
+  //   console.log(createUserDto instanceof CreateUserDto);
+  //   return 'You sent a post request to users endpoints';
+  // }
+    @Post()
   public createUser(
     @Body() createUserDto: CreateUserDto,
-    @Headers() headers: any,
-    @Ip() ip: any,
   ) {
-    console.log(createUserDto);
-    console.log(typeof createUserDto);
-    console.log(createUserDto instanceof CreateUserDto);
-    return 'You sent a post request to users endpoints';
+    return this.userService.createUser(createUserDto);
   }
   @Patch()
   public patchUser(@Body() patchUserDto: PatchUserDto) {
