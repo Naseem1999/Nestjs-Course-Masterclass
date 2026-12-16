@@ -58,11 +58,7 @@ export class UserService {
   /**
    * find a single user using id
    */
-  public findOneById(id: string) {
-    return {
-      id: 1221,
-      firstName: 'Alice',
-      email: 'alice@doe.com',
-    };
+  public findOneById(id: number) {
+    return this.usersRepository.findOneBy({id})
   }
 }

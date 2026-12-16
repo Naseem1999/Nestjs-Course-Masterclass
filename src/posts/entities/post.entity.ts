@@ -1,8 +1,10 @@
-import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, JoinTable, ManyToMany, ManyToOne, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { postType } from '../enums/postType.enum';
 import { postStatus } from '../enums/postStatus.enum';
 import { CreatePostMetaOptionDto } from '../../meta-options/dtos/create-post-metaOptions.dto';
 import { MetaOption } from '../../meta-options/entities/meta-options.entity';
+import { User } from '../../users/entities/user.entity';
+import { Tag } from '../../tags/entities/tags.entity';
 
 
 @Entity()
@@ -68,5 +70,10 @@ export class Post {
   @OneToOne(()=>MetaOption,(metaoption)=>metaoption.post,{cascade:['insert','remove'],eager:true})
   metaOptions?: MetaOption;
   // Work on these in lecture on relationships
-  tags?: string[];
+  @ManyToOne(()=>User,(user)=>user.posts,{eager:true})
+  author:User;
+
+  @ManyToMany(()=>Tag,{eager:true})
+  @JoinTable()
+  tags?: Tag[];
 }

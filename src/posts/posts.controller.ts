@@ -9,7 +9,7 @@ export class PostsController {
   constructor(private readonly postService: PostsService) {}
 
   @Get('{/:userId}')
-  public getPosts(@Param('userId') userid: string) {
+  public getPosts(@Param('userId') userid: number) {
     return this.postService.findAll(userid);
   }
   @ApiOperation({ summary: 'Create a new blog post' })
@@ -28,7 +28,7 @@ export class PostsController {
   })
   @Patch()
   public updatePost(@Body() patchPostsDto: patchPostDto) {
-    console.log(patchPostsDto);
+    return this.postService.update(patchPostsDto)
   }
 
   @Delete()

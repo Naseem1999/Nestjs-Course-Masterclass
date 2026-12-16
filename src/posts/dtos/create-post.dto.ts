@@ -1,6 +1,7 @@
 import {
   IsArray,
   IsEnum,
+  IsInt,
   IsISO8601,
   IsJSON,
   IsNotEmpty,
@@ -65,10 +66,10 @@ export class CreatePostDto {
 
   @IsArray()
   @IsOptional()
-  @IsString({ each: true })
-  @MinLength(3, { each: true })
-  @ApiPropertyOptional({description:"Array of tags passed as string values",example:["nestjs", "typescript"]})
-  tags: string[];
+  @IsInt({ each: true })
+  // @MinLength(3, { each: true })
+  @ApiPropertyOptional({description:"Array of Ids of tags",example:[1,2]})
+  tags: number[];
 
   @ApiPropertyOptional({
     type: 'string',
@@ -88,4 +89,13 @@ export class CreatePostDto {
   @ValidateNested({ each: true })
   @Type(() => CreatePostMetaOptionDto)
   metaOptions?: CreatePostMetaOptionDto ;
+
+  @ApiProperty({
+    type:'integer',
+    required:true,
+    example:1
+  })
+  @IsNotEmpty()
+  @IsInt()
+  authorId:number;
 }

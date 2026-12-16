@@ -7,8 +7,8 @@ export class AuthService {
     @Inject(forwardRef(()=>UserService))
     private readonly userService: UserService
 ) {}
-  public login(email: string, password: string, id: string) {
-    const user = this.userService.findOneById('1234');
+  public login(email: string, password: string, id: number) {
+    const user = this.userService.findOneById(123);
     // login
     return 'SAMPLE_TOKEN';
   }
