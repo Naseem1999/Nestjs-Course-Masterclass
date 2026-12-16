@@ -27,4 +27,14 @@ export class TagsService {
         });
         return result;
     }
+    public async delete(id:number){
+        await this.tagRepo.delete(id)
+        return {deleted:true,id}
+    }
+
+    public async softRemove(id:number){
+        await this.tagRepo.softDelete(id);
+                return {deleted:true,id}
+
+    }
 }

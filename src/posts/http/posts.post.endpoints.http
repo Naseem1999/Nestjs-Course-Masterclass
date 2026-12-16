@@ -3,7 +3,7 @@ Content-Type:application/json
 
 {
   "title":"Whats new with nestjs",
-  "slug": "new-with-nestjs-1",
+  "slug": "new-with-nestjs-3",
   "status": "draft",
   "content": "test content",
   "postType":"post",
@@ -13,5 +13,5 @@ Content-Type:application/json
   // "tags": ["nestjs", "typescript"],
   "metaOptions":  {"metaValue":"{\"sidebar Enabled\":true,\"footerActive\":true}"},
   "authorId":1,
-   "tags":[1]
+   "tags":[1,2]
 }
