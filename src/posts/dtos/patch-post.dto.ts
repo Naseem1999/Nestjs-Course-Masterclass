@@ -6,5 +6,5 @@ export class patchPostDto extends PartialType(CreatePostDto){
     @ApiProperty({description:"THe id of the post that need to be updated"})
     @IsInt()
     @IsNotEmpty()
-    id!:number;
+    id:number;
 }

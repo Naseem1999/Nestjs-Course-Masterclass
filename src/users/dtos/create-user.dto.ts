@@ -13,7 +13,7 @@ export class CreateUserDto {
   @IsNotEmpty()
   @MinLength(3)
   @MaxLength(96)
-  firstName!: string;
+  firstName: string;
 
   @IsString()
   @IsOptional()
@@ -23,7 +23,7 @@ export class CreateUserDto {
 
   @IsEmail()
   @IsNotEmpty()
-  email!: string;
+  email: string;
 
   @IsString()
   @IsNotEmpty()
@@ -32,5 +32,5 @@ export class CreateUserDto {
     message:
       'Minimum eight characters, at least one letter, one number and one special character',
   })
-  password!: string;
+  password: string;
 }

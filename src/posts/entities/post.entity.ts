@@ -1,20 +1,21 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from 'typeorm';
 import { postType } from '../enums/postType.enum';
 import { postStatus } from '../enums/postStatus.enum';
-import { CreatePostMetaOptionDto } from '../dtos/create-post-metaOptions.dto';
+import { CreatePostMetaOptionDto } from '../../meta-options/dtos/create-post-metaOptions.dto';
+import { MetaOption } from '../../meta-options/entities/meta-options.entity';
 
 
 @Entity()
 export class Post {
   @PrimaryGeneratedColumn()
-  id!: number;
+  id: number;
 
   @Column({
     type: 'varchar',
     length: 512,
     nullable: false,
   })
-  title!: string;
+  title: string;
 
   @Column({
     type: 'enum',
@@ -22,7 +23,7 @@ export class Post {
     nullable: false,
     default: postType.POST,
   })
-  postType!: postType;
+  postType: postType;
 
   @Column({
     type: 'varchar',
@@ -30,7 +31,7 @@ export class Post {
     nullable: false,
     unique: true,
   })
-  slug!: string;
+  slug: string;
 
   @Column({
     type: 'enum',
@@ -38,7 +39,7 @@ export class Post {
     nullable: false,
     default: postStatus.DRAFT,
   })
-  status!: postStatus;
+  status: postStatus;
 
   @Column({
     type: 'text',
@@ -64,8 +65,8 @@ export class Post {
     nullable: true,
   })
   publishOn?: Date;
-
+  @OneToOne(()=>MetaOption,(metaoption)=>metaoption.post,{cascade:['insert','remove'],eager:true})
+  metaOptions?: MetaOption;
   // Work on these in lecture on relationships
   tags?: string[];
-  metaOptions?: CreatePostMetaOptionDto[];
 }
