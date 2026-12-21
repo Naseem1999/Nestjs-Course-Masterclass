@@ -5,7 +5,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from '../dtos/create-user.dto';
-
+import { ConfigService } from '@nestjs/config';
+import profileConfig from '../config/profile.config';
+import type { ConfigType } from '@nestjs/config';
 /**
  * class to connect to users table and performs bussiness operations
  */
@@ -22,6 +24,15 @@ export class UserService {
      */
     @InjectRepository(User)
     private usersRepository: Repository<User>,
+    /**
+     * injecting config
+     */
+    @Inject(profileConfig.KEY)
+    private readonly profileConfiguration:ConfigType<typeof profileConfig>,
+     /**
+     * injecting config service
+     */
+    private readonly configService:ConfigService
   ) {}
   /**
    * creating a user in db
@@ -42,6 +53,9 @@ export class UserService {
     limit?: number,
     page?: number,
   ) {
+    // const enviroment=this.configService.get<string>('S3_BUCKET');
+    // console.log(enviroment)
+    console.log(this.profileConfiguration.apiKey)
     const isAuth = this.authService.isAuth();
     console.log(isAuth);
     return [
