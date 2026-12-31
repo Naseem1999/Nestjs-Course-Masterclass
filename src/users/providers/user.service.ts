@@ -1,4 +1,4 @@
-import { forwardRef, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, forwardRef, HttpException, HttpStatus, Inject, Injectable, RequestTimeoutException } from '@nestjs/common';
 import { getUserParamDto } from '../dtos/get-user-param-dto';
 import { AuthService } from '../../auth/providers/auth.service';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -37,13 +37,52 @@ export class UserService {
   /**
    * creating a user in db
    */
-  public async createUser(createUserDto: CreateUserDto) {
-    const existingUser=await this.usersRepository.findOne({
-        where:{email:createUserDto.email}
-    })
-    let  newuser=await this.usersRepository.create(createUserDto)
-    newuser=await this.usersRepository.save(newuser);
-    return newuser;
+ public async createUser(createUserDto: CreateUserDto) {
+    let existingUser:any = undefined;
+
+    try {
+      // Check if user with email exists
+      existingUser = await this.usersRepository.findOne({
+        where: { email: createUserDto.email },
+      });
+    } catch (error) {
+      // Might want to save these errors with more information in a log file or database
+      // You don't need to send this sensitive information to user
+      console.log(error);
+      throw new RequestTimeoutException(
+        'Unable to process your request at the moment please try later',
+        {
+          description: 'Error connecting to database',
+        },
+      );
+    }
+
+    /**
+     * Handle exceptions if user exists later
+     * */
+    if (existingUser) {
+      throw new BadRequestException(
+        'The user already exists, please check your email',
+      );
+    }
+
+    // Try to create a new user
+    // - Handle Exceptions Later
+    let newUser = this.usersRepository.create(createUserDto);
+
+    try {
+      newUser = await this.usersRepository.save(newUser);
+    } catch (error) {
+      throw new RequestTimeoutException(
+        'Unable to process your request at the moment please try later',
+        {
+          description: 'Error connecting to database',
+        },
+      );
+    }
+
+    // Create the user
+    return newUser;
   }
   /**
    * the method to get all users from database
@@ -53,26 +92,35 @@ export class UserService {
     limit?: number,
     page?: number,
   ) {
-    // const enviroment=this.configService.get<string>('S3_BUCKET');
-    // console.log(enviroment)
-    console.log(this.profileConfiguration.apiKey)
-    const isAuth = this.authService.isAuth();
-    console.log(isAuth);
-    return [
-      {
-        firstName: 'john',
-        email: 'john@doe.com',
-      },
-      {
-        firstName: 'Alice',
-        email: 'alice@doe.com',
-      },
-    ];
+   throw new HttpException(
+    {
+      status:HttpStatus.MOVED_PERMANENTLY,
+      error:"The api endpoint does not exist",
+      fileName:'users.service.ts',
+      lineNumber:88
+    },
+    HttpStatus.MOVED_PERMANENTLY,
+    {
+      cause :new Error(),
+      description:'Occured because the api endpoint permanently moved'
+    }
+  )
   }
   /**
    * find a single user using id
    */
-  public findOneById(id: number) {
-    return this.usersRepository.findOneBy({id})
+  public async findOneById(id: number) {
+    try {
+      return await this.usersRepository.findOneBy({
+        id,
+      });
+    } catch (e) {
+      throw new RequestTimeoutException(
+        'Unable to process your request at the moment please try later',
+        {
+          description: 'Error connecting to database',
+        },
+      );
+    }
   }
 }

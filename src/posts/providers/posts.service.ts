@@ -1,4 +1,4 @@
-import {  Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, RequestTimeoutException } from '@nestjs/common';
 import { UserService } from '../../users/providers/user.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -10,68 +10,97 @@ import { patchPostDto } from '../dtos/patch-post.dto';
 
 @Injectable()
 export class PostsService {
-    constructor(
-      private readonly userService:UserService,
-      /**
-       * injecting post service
-       */
-      @InjectRepository(Post)
-      private readonly postRepo:Repository<Post>,
-      /**
-       * injecting meta repo
-       */
-      @InjectRepository(MetaOption)
-      private readonly metaOptionsRepo:Repository<MetaOption>,
-       /**
-       * injecting tag service
-       */
-      private readonly tagService:TagsService
+  constructor(
+    private readonly userService: UserService,
+    /**
+     * injecting post service
+     */
+    @InjectRepository(Post)
+    private readonly postRepo: Repository<Post>,
+    /**
+     * injecting meta repo
+     */
+    @InjectRepository(MetaOption)
+    private readonly metaOptionsRepo: Repository<MetaOption>,
+    /**
+     * injecting tag service
+     */
+    private readonly tagService: TagsService,
+  ) {}
 
-    ){}
-
-  
-  public async create(createPostDto:CreatePostDto){
-    let author=await this.userService.findOneById(createPostDto.authorId)
-    let tags=await this.tagService.findMultipleTags(createPostDto.tags)
-    let post=this.postRepo.create({...createPostDto,author:author ?? undefined,tags:tags});
-    await this.postRepo.save(post)
+  public async create(createPostDto: CreatePostDto) {
+    let author = await this.userService.findOneById(createPostDto.authorId);
+    let tags = await this.tagService.findMultipleTags(createPostDto.tags);
+    let post = this.postRepo.create({
+      ...createPostDto,
+      author: author ?? undefined,
+      tags: tags,
+    });
+    await this.postRepo.save(post);
   }
   public async findAll(userId: number) {
-    let posts=await this.postRepo.find({
-      relations:{
-        metaOptions:true,
+    let posts = await this.postRepo.find({
+      relations: {
+        metaOptions: true,
         // author:true,
         // tags:true
-      }
+      },
     });
     return posts;
   }
 
-  public async update(patchPostDto:patchPostDto){
-    const tags = await this.tagService.findMultipleTags(patchPostDto.tags ?? []);
+  public async update(patchPostDto: patchPostDto) {
+    let post: any = undefined;
+    let tags: any = undefined;
+    try {
+      tags = await this.tagService.findMultipleTags(patchPostDto.tags ?? []);
+    } catch (error) {
+      throw new RequestTimeoutException(
+        'Unable to process your request at the moment please try later',
+      );
+    }
 
-  const post = (await this.postRepo.findOneBy({
-    id: patchPostDto.id,
-  }))!;
+    if(!tags || tags.length!==patchPostDto.tags?.length){
+        throw new BadRequestException('Please check your tags ids make sure they are correct')
+    }
+    
+    try{
 
-  // Update post related properties
-  post.title = patchPostDto.title ?? post.title;
-  post.content = patchPostDto.content ?? post.content;
-  post.status = patchPostDto.status ?? post.status;
-  post.postType = patchPostDto.postType ?? post.postType;
-  post.slug = patchPostDto.slug ?? post.slug;
-  post.featuredImageUrl = patchPostDto.featuredImageUrl ?? post.featuredImageUrl;
-  post.publishOn = patchPostDto.publishOn ?? post.publishOn;
+      post = (await this.postRepo.findOneBy({
+        id: patchPostDto.id,
+      }))!;
+    }catch(error){
+      throw new RequestTimeoutException("Unable to process your request at the moment please try later")
+    }
 
-  // Update the tags
-  post.tags = tags;
+    if(!post){
+      throw new BadRequestException("The post Id does not exist")
+    }
 
-  return await this.postRepo.save(post);
+    // Update post related properties
+    post.title = patchPostDto.title ?? post.title;
+    post.content = patchPostDto.content ?? post.content;
+    post.status = patchPostDto.status ?? post.status;
+    post.postType = patchPostDto.postType ?? post.postType;
+    post.slug = patchPostDto.slug ?? post.slug;
+    post.featuredImageUrl =
+      patchPostDto.featuredImageUrl ?? post.featuredImageUrl;
+    post.publishOn = patchPostDto.publishOn ?? post.publishOn;
+
+    // Update the tags
+    post.tags = tags;
+    try {
+      
+       await this.postRepo.save(post);
+    } catch (error) {
+            throw new RequestTimeoutException("Unable to process your request at the moment please try later")
+    }
+
+    return post;
   }
 
-  public async delete(id:number){
-    await this.postRepo.delete(id)
-    return {deleted:true,id}
-
+  public async delete(id: number) {
+    await this.postRepo.delete(id);
+    return { deleted: true, id };
   }
 }
