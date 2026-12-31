@@ -3,14 +3,15 @@ import { PostsService } from './providers/posts.service';
 import { CreatePostDto } from './dtos/create-post.dto';
 import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { patchPostDto } from './dtos/patch-post.dto';
+import { GetPostsDto } from './dtos/get-post.dto';
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postService: PostsService) {}
 
   @Get('{/:userId}')
-  public getPosts(@Param('userId') userid: number) {
-    return this.postService.findAll(userid);
+  public getPosts(@Param('userId') userid: number,@Query() postQurey:GetPostsDto) {
+    return this.postService.findAll(postQurey,userid);
   }
   @ApiOperation({ summary: 'Create a new blog post' })
   @ApiResponse({

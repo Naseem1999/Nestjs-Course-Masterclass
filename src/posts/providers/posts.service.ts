@@ -7,6 +7,9 @@ import { MetaOption } from '../../meta-options/entities/meta-options.entity';
 import { CreatePostDto } from '../dtos/create-post.dto';
 import { TagsService } from '../../tags/providers/tags.service';
 import { patchPostDto } from '../dtos/patch-post.dto';
+import { GetPostsDto } from '../dtos/get-post.dto';
+import { PaginationProviderService } from '../../common/pagination/providers/pagination.provider.service';
+import { Paginated } from '../../common/pagination/interfaces/paginated.interface';
 
 @Injectable()
 export class PostsService {
@@ -26,6 +29,10 @@ export class PostsService {
      * injecting tag service
      */
     private readonly tagService: TagsService,
+    /**
+     * injecting tag service
+     */
+    private readonly paginationProvider: PaginationProviderService,
   ) {}
 
   public async create(createPostDto: CreatePostDto) {
@@ -38,15 +45,13 @@ export class PostsService {
     });
     await this.postRepo.save(post);
   }
-  public async findAll(userId: number) {
-    let posts = await this.postRepo.find({
-      relations: {
-        metaOptions: true,
-        // author:true,
-        // tags:true
-      },
-    });
-    return posts;
+  public async findAll(postQuery:GetPostsDto,userId: number) :Promise<Paginated<Post>> {
+    // let posts = await this.postRepo.find({
+    //   skip:(postQuery.page-1)*postQuery.limit,
+    //   take:postQuery.limit
+    // });
+    // return posts;
+    return await this.paginationProvider.paginateQuery({limit:postQuery.limit,page:postQuery.page},this.postRepo)
   }
 
   public async update(patchPostDto: patchPostDto) {
