@@ -53,9 +53,7 @@ export class UserCreateManyProviderService {
         });
       }
     }
-    //if unsuccessful rollback
     //release connection
-    console.log(newusers, 'newusers');
     return newusers;
   }
 }
