@@ -6,6 +6,6 @@ export default registerAs('database',()=>({
         password:process.env.DATABASE_PASSWORD,
         name:process.env.DATABASE_NAME,
         synchronize:process.env.DATABASE_SYNC === 'true' ? true :false,
-        autoLoadEntiities: process.env.DATABASE_AUTOLOAD === 'true' ? true :false
+        autoLoadEntities: process.env.DATABASE_AUTOLOAD === 'true' ? true :false
     })
 )

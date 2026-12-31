@@ -18,13 +18,14 @@ import { getUserParamDto } from './dtos/get-user-param-dto';
 import { PatchUserDto } from './dtos/patch-user.dto';
 import { UserService } from './providers/user.service';
 import { ApiOperation, ApiQuery, ApiResponse } from '@nestjs/swagger';
+import { CreateManyUsersDto } from './dtos/create-many-user-dto';
 
 @Controller('users')
 export class UserController {
   //dependency injection
   constructor(private readonly userService: UserService) {}
   @Get('{/:id}')
-  @ApiOperation({summary:"Fetch a list of registered users on application"})
+  @ApiOperation({ summary: 'Fetch a list of registered users on application' })
   @ApiQuery({
     name: 'limit',
     type: 'number',
@@ -41,8 +42,8 @@ export class UserController {
     example: 1,
   })
   @ApiResponse({
-    status:200,
-    description:"user feched successfully based on query"
+    status: 200,
+    description: 'user feched successfully based on query',
   })
   public getUsers(
     // @Param('id', new ParseIntPipe({optional:true})) id: number | undefined,
@@ -64,11 +65,13 @@ export class UserController {
   //   console.log(createUserDto instanceof CreateUserDto);
   //   return 'You sent a post request to users endpoints';
   // }
-    @Post()
-  public createUser(
-    @Body() createUserDto: CreateUserDto,
-  ) {
+  @Post()
+  public createUser(@Body() createUserDto: CreateUserDto) {
     return this.userService.createUser(createUserDto);
+  }
+  @Post('create-many')
+  public createManyUsers(@Body() createManyUsersDto: CreateManyUsersDto) {
+    return this.userService.createMany(createManyUsersDto);
   }
   @Patch()
   public patchUser(@Body() patchUserDto: PatchUserDto) {

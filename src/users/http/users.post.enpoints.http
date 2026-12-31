@@ -7,3 +7,22 @@ Content-Type :application/json
   "email": "john@gmail.com",
   "password": "password123#"
 }
+
+POST http://localhost:3000/users/create-many
+Content-Type :application/json
+{
+  "users":[
+    {
+      "firstName": "Mark",
+      "lastName": "Doe",
+      "email":"mark123@gmail.com",
+      "password": "password123#"
+    },
+    {
+      "firstName": "Tom",
+      "lastName": "Doe",
+      "email":"tom123@gmail.com",
+      "password": "password123#"
+    }
+  ]
+}

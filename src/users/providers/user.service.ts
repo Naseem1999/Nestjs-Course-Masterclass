@@ -1,13 +1,23 @@
-import { BadRequestException, forwardRef, HttpException, HttpStatus, Inject, Injectable, RequestTimeoutException } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  RequestTimeoutException,
+} from '@nestjs/common';
 import { getUserParamDto } from '../dtos/get-user-param-dto';
 import { AuthService } from '../../auth/providers/auth.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../entities/user.entity';
-import { Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { CreateUserDto } from '../dtos/create-user.dto';
 import { ConfigService } from '@nestjs/config';
 import profileConfig from '../config/profile.config';
 import type { ConfigType } from '@nestjs/config';
+import { UserCreateManyProviderService } from './user-create-many.provider.service';
+import { CreateManyUsersDto } from '../dtos/create-many-user-dto';
 /**
  * class to connect to users table and performs bussiness operations
  */
@@ -28,17 +38,25 @@ export class UserService {
      * injecting config
      */
     @Inject(profileConfig.KEY)
-    private readonly profileConfiguration:ConfigType<typeof profileConfig>,
-     /**
+    private readonly profileConfiguration: ConfigType<typeof profileConfig>,
+    /**
      * injecting config service
      */
-    private readonly configService:ConfigService
+    private readonly configService: ConfigService,
+    /**
+     * injecting datasource
+     */
+    private readonly dataSource: DataSource,
+    /**
+     * injecting datasource
+     */
+    private readonly userCreateManyProvider: UserCreateManyProviderService,
   ) {}
   /**
    * creating a user in db
    */
- public async createUser(createUserDto: CreateUserDto) {
-    let existingUser:any = undefined;
+  public async createUser(createUserDto: CreateUserDto) {
+    let existingUser: any = undefined;
 
     try {
       // Check if user with email exists
@@ -92,19 +110,19 @@ export class UserService {
     limit?: number,
     page?: number,
   ) {
-   throw new HttpException(
-    {
-      status:HttpStatus.MOVED_PERMANENTLY,
-      error:"The api endpoint does not exist",
-      fileName:'users.service.ts',
-      lineNumber:88
-    },
-    HttpStatus.MOVED_PERMANENTLY,
-    {
-      cause :new Error(),
-      description:'Occured because the api endpoint permanently moved'
-    }
-  )
+    throw new HttpException(
+      {
+        status: HttpStatus.MOVED_PERMANENTLY,
+        error: 'The api endpoint does not exist',
+        fileName: 'users.service.ts',
+        lineNumber: 88,
+      },
+      HttpStatus.MOVED_PERMANENTLY,
+      {
+        cause: new Error(),
+        description: 'Occured because the api endpoint permanently moved',
+      },
+    );
   }
   /**
    * find a single user using id
@@ -122,5 +140,9 @@ export class UserService {
         },
       );
     }
+  }
+
+  public async createMany(CreateManyUsersDto: CreateManyUsersDto) {
+   return await this.userCreateManyProvider.createMany(CreateManyUsersDto);
   }
 }
