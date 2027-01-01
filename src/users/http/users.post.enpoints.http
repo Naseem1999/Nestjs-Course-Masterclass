@@ -2,9 +2,9 @@ POST http://localhost:3000/users
 Content-Type :application/json
 
 {
-  "firstName": "John",
+  "firstName": "mark",
   "lastName": "Doe",
-  "email": "john@gmail.com",
+  "email": "mark1@gmail.com",
   "password": "password123#"
 }
 

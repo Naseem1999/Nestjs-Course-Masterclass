@@ -18,6 +18,8 @@ import profileConfig from '../config/profile.config';
 import type { ConfigType } from '@nestjs/config';
 import { UserCreateManyProviderService } from './user-create-many.provider.service';
 import { CreateManyUsersDto } from '../dtos/create-many-user-dto';
+import { CreateUserProvider } from './create-user.provider';
+import { FindOneUserByEmailProvider } from './find-one-user-by-email.provider';
 /**
  * class to connect to users table and performs bussiness operations
  */
@@ -51,56 +53,20 @@ export class UserService {
      * injecting datasource
      */
     private readonly userCreateManyProvider: UserCreateManyProviderService,
+    /**
+     * injecting datasource
+     */
+    private readonly createUserProvider: CreateUserProvider,
+    /**
+     * injecting findOneUserByEmailProvider
+     */
+    private readonly findOneUserByEmailProvider: FindOneUserByEmailProvider,
   ) {}
   /**
    * creating a user in db
    */
   public async createUser(createUserDto: CreateUserDto) {
-    let existingUser: any = undefined;
-
-    try {
-      // Check if user with email exists
-      existingUser = await this.usersRepository.findOne({
-        where: { email: createUserDto.email },
-      });
-    } catch (error) {
-      // Might want to save these errors with more information in a log file or database
-      // You don't need to send this sensitive information to user
-      console.log(error);
-      throw new RequestTimeoutException(
-        'Unable to process your request at the moment please try later',
-        {
-          description: 'Error connecting to database',
-        },
-      );
-    }
-
-    /**
-     * Handle exceptions if user exists later
-     * */
-    if (existingUser) {
-      throw new BadRequestException(
-        'The user already exists, please check your email',
-      );
-    }
-
-    // Try to create a new user
-    // - Handle Exceptions Later
-    let newUser = this.usersRepository.create(createUserDto);
-
-    try {
-      newUser = await this.usersRepository.save(newUser);
-    } catch (error) {
-      throw new RequestTimeoutException(
-        'Unable to process your request at the moment please try later',
-        {
-          description: 'Error connecting to database',
-        },
-      );
-    }
-
-    // Create the user
-    return newUser;
+    return await this.createUserProvider.createUser(createUserDto)
   }
   /**
    * the method to get all users from database
@@ -144,5 +110,8 @@ export class UserService {
 
   public async createMany(CreateManyUsersDto: CreateManyUsersDto) {
    return await this.userCreateManyProvider.createMany(CreateManyUsersDto);
+  }
+  public async findOneByEmail(email:string){
+    return await this.findOneUserByEmailProvider.findOneByEmail(email)
   }
 }
